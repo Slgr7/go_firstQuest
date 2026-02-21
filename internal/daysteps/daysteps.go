@@ -3,9 +3,12 @@ package daysteps
 import (
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Yandex-Practicum/tracker/internal/spentcalories"
 )
 
 const (
@@ -20,23 +23,26 @@ func parsePackage(data string) (int, time.Duration, error) {
 	newData := strings.Split(data, ",")
 
 	if newData[0] == "" {
-		return 0, 0, errors.New("Не указано количество шагов")
+		return 0, 0, errors.New("")
 	}
 	if len(newData) != 2 {
-		return 0, 0, errors.New("Ошибка в функции parsePackage, в слайсе меньше/больше 2х элементов")
+		return 0, 0, errors.New("")
 	}
 
 	steps, err := strconv.Atoi(newData[0])
 	if err != nil {
-		return 0, 0, errors.New("Ошибка преобразования строки в число")
+		return 0, 0, errors.New("")
 	}
-	if steps == 0 || steps <= 0 {
-		return 0, 0, errors.New("количество шагов меньше или равно 0")
+	if steps <= 0 {
+		return 0, 0, errors.New("")
 	}
 
 	duration, err := time.ParseDuration(newData[1])
 	if err != nil {
-		return 0, 0, errors.New("ошибка преобразования строки в формат времени")
+		return 0, 0, errors.New("")
+	}
+	if duration <= 0 {
+		return 0, 0, errors.New("")
 	}
 
 	return steps, duration, nil
@@ -46,12 +52,22 @@ func DayActionInfo(data string, weight, height float64) string {
 	// TODO: реализовать функцию
 	steps, duration, err := parsePackage(data)
 	if err != nil {
-		return fmt.Sprintf("Ошибка: %v", err)
+		log.Println("")
+		return ""
 	}
+	if steps <= 0 {
+		log.Println("")
+		return ""
+	}
+
 	distance := (float64(steps) * stepLength) / float64(mInKm)
 
-	calories := WalkingSpentCalories(steps, weight, height, duration)
+	calories, err := spentcalories.WalkingSpentCalories(steps, weight, height, duration)
+	if err != nil {
+		log.Println("")
+		return ""
+	}
 
-	return fmt.Sprintf("Количество шагов: %d\nДистанция составила: %.2f км\nВы сожгли: %.2f калорий", steps, distance, calories)
+	return fmt.Sprintf("Количество шагов: %d.\nДистанция составила %.2f км.\nВы сожгли %.2f ккал.\n", steps, distance, calories)
 
 }

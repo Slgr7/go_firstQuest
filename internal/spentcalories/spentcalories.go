@@ -22,28 +22,25 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	// TODO: реализовать функцию
 	newData := strings.Split(data, ",")
 	if len(newData) != 3 {
-		return 0, "неизвестно", 0, errors.New("Ошибка в функции parseTraining, в слайсе меньше/больше 3х элементов")
+		return 0, "неизвестно", 0, errors.New("")
 	}
 
 	steps, err := strconv.Atoi(newData[0])
 	if err != nil {
-		return 0, "неизвестно", 0, errors.New("Ошибка преобразования строки в число")
+		return 0, "неизвестно", 0, errors.New("")
 	}
 	if steps == 0 || steps <= 0 {
-		return 0, "неизвестно", 0, errors.New("количество шагов меньше или равно 0")
+		return 0, "неизвестно", 0, errors.New("")
 	}
 
 	ty := newData[1]
-	if ty != "Ходьба" && ty != "Бег" {
-		return 0, "неизвестно", 0, errors.New("неизвестный тип тренировки")
-	}
 
 	duration, err := time.ParseDuration(newData[2])
 	if duration <= 0 {
-		return 0, "неизвестно", 0, errors.New("значение времени меньше нуля")
+		return 0, "неизвестно", 0, errors.New("")
 	}
 	if err != nil {
-		return 0, "неизвестно", 0, errors.New("ошибка преобразования строки в формат времени")
+		return 0, "неизвестно", 0, errors.New("")
 	}
 
 	return steps, ty, duration, nil
@@ -71,16 +68,16 @@ func meanSpeed(steps int, height float64, duration time.Duration) float64 {
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
 	if steps <= 0 {
-		return 0, errors.New("количество шагов должно быть больше нуля")
+		return 0, errors.New("")
 	}
 	if weight <= 0 {
-		return 0, errors.New("вес должен быть больше нуля")
+		return 0, errors.New("")
 	}
 	if height <= 0 {
-		return 0, errors.New("рост должен быть больше нуля")
+		return 0, errors.New("")
 	}
 	if duration <= 0 {
-		return 0, errors.New("продолжительность должна быть больше нуля")
+		return 0, errors.New("")
 	}
 
 	durationInMinutes := duration.Seconds() / 60
@@ -92,16 +89,16 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
 	if steps <= 0 {
-		return 0, errors.New("количество шагов должно быть больше нуля")
+		return 0, errors.New("")
 	}
 	if weight <= 0 {
-		return 0, errors.New("вес должен быть больше нуля")
+		return 0, errors.New("")
 	}
 	if height <= 0 {
-		return 0, errors.New("рост должен быть больше нуля")
+		return 0, errors.New("")
 	}
 	if duration <= 0 {
-		return 0, errors.New("продолжительность должна быть больше нуля")
+		return 0, errors.New("")
 	}
 
 	durationInMinutes := duration.Seconds() / 60
