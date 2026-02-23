@@ -1,7 +1,6 @@
 package daysteps
 
 import (
-	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -19,37 +18,37 @@ const (
 )
 
 func parsePackage(data string) (int, time.Duration, error) {
-	// TODO: реализовать функцию
+
 	newData := strings.Split(data, ",")
 
 	if newData[0] == "" {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("steps are empty")
 	}
 	if len(newData) != 2 {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("elements in slice is not equal 2")
 	}
 
 	steps, err := strconv.Atoi(newData[0])
 	if err != nil {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("conversion error: %w", err)
 	}
 	if steps <= 0 {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("steps must be more 0")
 	}
 
 	duration, err := time.ParseDuration(newData[1])
 	if err != nil {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("conversion error: %w", err)
 	}
 	if duration <= 0 {
-		return 0, 0, errors.New("")
+		return 0, 0, fmt.Errorf("time must be more 0")
 	}
 
 	return steps, duration, nil
 }
 
 func DayActionInfo(data string, weight, height float64) string {
-	// TODO: реализовать функцию
+
 	steps, duration, err := parsePackage(data)
 	if err != nil {
 		log.Println("")

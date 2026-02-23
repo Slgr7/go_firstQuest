@@ -1,7 +1,6 @@
 package spentcalories
 
 import (
-	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -19,35 +18,35 @@ const (
 )
 
 func parseTraining(data string) (int, string, time.Duration, error) {
-	// TODO: реализовать функцию
+
 	newData := strings.Split(data, ",")
 	if len(newData) != 3 {
-		return 0, "неизвестно", 0, errors.New("")
+		return 0, "неизвестно", 0, fmt.Errorf("elements in slice is not equal 3")
 	}
 
 	steps, err := strconv.Atoi(newData[0])
 	if err != nil {
-		return 0, "неизвестно", 0, errors.New("")
+		return 0, "неизвестно", 0, fmt.Errorf("conversion error: %w", err)
 	}
-	if steps == 0 || steps <= 0 {
-		return 0, "неизвестно", 0, errors.New("")
+	if steps <= 0 {
+		return 0, "неизвестно", 0, fmt.Errorf("steps must be more 0")
 	}
 
 	ty := newData[1]
 
 	duration, err := time.ParseDuration(newData[2])
 	if duration <= 0 {
-		return 0, "неизвестно", 0, errors.New("")
+		return 0, "неизвестно", 0, fmt.Errorf("time must be more 0")
 	}
 	if err != nil {
-		return 0, "неизвестно", 0, errors.New("")
+		return 0, "неизвестно", 0, fmt.Errorf("conversion error: %w", err)
 	}
 
 	return steps, ty, duration, nil
 }
 
 func distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+
 	stepLength := height * stepLengthCoefficient
 
 	return (stepLength * float64(steps)) / float64(mInKm)
@@ -55,67 +54,60 @@ func distance(steps int, height float64) float64 {
 }
 
 func meanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+
 	if duration <= 0 {
 		return 0
 	}
 
-	hours := duration.Seconds() / 3600
-
-	return distance(steps, height) / hours
+	return distance(steps, height) / duration.Hours()
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+
 	if steps <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("steps must be more 0")
 	}
 	if weight <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("weigh must be more 0")
 	}
 	if height <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("height must be more 0")
 	}
 	if duration <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("time must be more 0")
 	}
 
-	durationInMinutes := duration.Seconds() / 60
-
-	return (weight * meanSpeed(steps, height, duration) * float64(durationInMinutes)) / float64(minInH), nil
+	return (weight * meanSpeed(steps, height, duration) * float64(duration.Minutes())) / float64(minInH), nil
 
 }
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+
 	if steps <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("steps must be more 0")
 	}
 	if weight <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("weigh must be more 0")
 	}
 	if height <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("height must be more 0")
 	}
 	if duration <= 0 {
-		return 0, errors.New("")
+		return 0, fmt.Errorf("time must be more 0")
 	}
 
-	durationInMinutes := duration.Seconds() / 60
-
-	return ((weight * meanSpeed(steps, height, duration) * float64(durationInMinutes)) / minInH) * walkingCaloriesCoefficient, nil
+	return ((weight * meanSpeed(steps, height, duration) * float64(duration.Minutes())) / minInH) * walkingCaloriesCoefficient, nil
 
 }
 
 func TrainingInfo(data string, weight, height float64) (string, error) {
-	// TODO: реализовать функцию
+
 	steps, ty, duration, err := parseTraining(data)
 	if err != nil {
 		log.Println(err)
 		return "", err
 	}
 
-	durationInHours := duration.Seconds() / 3600
 	speed := meanSpeed(steps, height, duration)
 
 	var calories float64
@@ -127,11 +119,11 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 
 		calories, err = RunningSpentCalories(steps, weight, height, duration)
 	default:
-		return "", errors.New("неизвестный тип тренировки")
+		return "", fmt.Errorf("неизвестный тип тренировки")
 	}
 
 	result := fmt.Sprintf("Тип тренировки: %s\nДлительность: %.2f ч.\nДистанция: %.2f км.\nСкорость: %.2f км/ч\nСожгли калорий: %.2f\n",
-		ty, durationInHours, distance(steps, height), speed, calories)
+		ty, duration.Hours(), distance(steps, height), speed, calories)
 
 	return result, nil
 }
